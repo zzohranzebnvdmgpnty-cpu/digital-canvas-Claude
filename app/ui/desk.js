@@ -45,7 +45,7 @@ export class Desk extends EventTarget {
       if (run !== this.run) return;
     } catch (error) {
       if (run === this.run) this.fail({
-        NotAllowedError: !window.phone ? 'The browser is blocking the camera. Click the camera icon in the address bar, allow access, then try again.' : 'Windows is blocking the camera. Open Settings > Privacy & security > Camera, turn on camera access for desktop apps, then try again.',
+        NotAllowedError: !window.phoneBridge ? 'The browser is blocking the camera. Click the camera icon in the address bar, allow access, then try again.' : 'Windows is blocking the camera. Open Settings > Privacy & security > Camera, turn on camera access for desktop apps, then try again.',
         NotFoundError: 'No camera found. Connect a webcam, or use your phone as a webcam, then try again.',
         NotReadableError: 'Another app is using the camera. Close it (Teams, Zoom, Camera…) and try again.',
       }[error.name] ?? `The camera could not start: ${error.message}`);

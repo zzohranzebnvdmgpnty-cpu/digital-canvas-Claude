@@ -11,7 +11,7 @@ export class PhoneLink extends EventTarget {
     super();
     this.paper = paper;
     this.select = select;
-    this.bridge = window.phone;
+    this.bridge = window.phoneBridge;
     this.bridge?.listen((type, data) => type === 'connected' ? this.connection(data) : this.receive(data));
     for (const event of ['change', 'settled', 'resize']) paper.addEventListener(event, () => this.update());
   }
