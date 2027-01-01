@@ -10,7 +10,7 @@ This is a Windows version of [VirtualCanvas](https://github.com/C0derTang/virtua
 - A camera that can point **straight down** at your desk. A webcam on an arm or stand works, and so does a phone used as a webcam (on Windows 11: Settings > Bluetooth & devices > Mobile devices). A laptop's built-in camera faces you, so it won't work by itself.
 - Plain light paper, and a lamp you can place to the side
 
-Without a camera you can still draw with a mouse, touch screen or pen tablet.
+Without a camera you can still draw with your phone, a mouse, a touch screen or a pen tablet.
 
 ## Install
 
@@ -47,6 +47,16 @@ npm start
 | "No pen found" | Keep the tip and some of the barrel visible. Black, red, blue and green pens and yellow pencils work best |
 | Slow or jerky | Add light. Webcams drop their frame rate in dim rooms |
 
+## Draw with your phone
+
+1. Connect the phone and the laptop to the same Wi-Fi.
+2. Click the **phone** button at the top of the app. If Windows asks about the firewall, allow **private networks**.
+3. Scan the QR code with the phone's camera and open the link. There is nothing to install.
+
+Draw with one finger; the strokes appear on the laptop as you draw. Use two fingers to move and zoom. The phone shows the same canvas, so turning it sideways gives you more room.
+
+If the phone can't connect, check that it isn't using mobile data or a guest network (guest and public Wi-Fi often block devices from reaching each other), and that Windows treats your Wi-Fi as a private network.
+
 ## Controls
 
 | Action | How |
@@ -65,12 +75,15 @@ npm start
 
 Everything runs on your computer. Video is never recorded or uploaded, and the microphone is never used.
 
+Phone drawing is off until you click the phone button. Strokes and the canvas picture then travel directly between the two devices over your Wi-Fi, not through the internet. The connection is not encrypted, so use a network you trust. Each QR code contains a new secret, and only one phone can be connected at a time.
+
 ## Differences from the Mac app
 
 - Works with any webcam, with rotate, mirror and adjustable corners, because Windows has no Desk View
 - Contact sensitivity and a shadow meter replace the two-photo manual calibration
 - Hand gestures use MediaPipe and need a free hand; panning with the pencil still in your grip is not supported
 - No clip recorder
+- You can also draw from a phone
 
 ## Development
 
@@ -81,7 +94,8 @@ Everything runs on your computer. Video is never recorded or uploaded, and the m
 | `app/core` | Tracking, smoothing, gestures and geometry, with no browser code |
 | `app/workers` | Camera frames in, pen and hand positions out |
 | `app/ui` | Canvas, toolbar and settings |
-| `electron` | The Windows shell |
+| `app/phone` | The page a phone opens |
+| `electron` | The Windows shell and the phone connection |
 
 ## License
 

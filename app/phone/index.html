@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Digital Canvas</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; background: #E4E4EA; color: #24252B; font: 14px system-ui, sans-serif; user-select: none; -webkit-user-select: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#area { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; position: relative; touch-action: none; }
+canvas { background: #fff; display: block; touch-action: none; }
+#tools, #colors { display: flex; justify-content: space-around; background: #fff; flex: none; }
+button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; display: grid; place-items: center; color: inherit; padding: 0; }
+button.on { background: #5347DE1F; color: #5347DE; }
+button:disabled { opacity: .3; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#colors button { flex: 1; min-width: 0; }
+#colors i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #0003; }
+#colors .on i { outline: 2px solid #5347DE; outline-offset: 2px; }
+#note { position: absolute; padding: 12px 18px; border-radius: 12px; background: #24252B; color: #fff; max-width: 84%; text-align: center; }
+#note:empty { display: none; }
+@media (orientation: landscape) { body { flex-direction: row; } #tools, #colors { flex-direction: column; } #tools { order: -1; } #colors { width: 44px; } #colors button { min-height: 0; } }
+</style>
+</head>
+<body>
+<div id="tools"></div>
+<div id="area"><canvas id="canvas" aria-label="Drawing canvas"></canvas><div id="note" role="status">Connecting…</div></div>
+<div id="colors"></div>
+<script type="module" src="phone.js"></script>
+</body>
+</html>

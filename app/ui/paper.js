@@ -47,6 +47,7 @@ export class Paper extends EventTarget {
     this.size = { x: w / this.unit, y: h / this.unit };
     this.origin = { x: (PAPER.x - this.size.x) / 2, y: (PAPER.y - this.size.y) / 2 };
     this.invalidate();
+    this.dispatchEvent(new Event('resize'));
   }
   /** CSS pixels inside the canvas element -> page units. */
   fromPixels(x, y) { return { x: this.origin.x + x / this.unit, y: this.origin.y + y / this.unit }; }
@@ -133,7 +134,8 @@ export class Paper extends EventTarget {
 
   // MARK: input. `point` and `refined` are in page units.
   plot(point, source, refined = null) {
-    if (this.source === 'mouse' && source === 'camera') return;
+    // A hand on the mouse or phone outranks the camera; those two never interrupt each other.
+    if (this.source && this.source !== source && this.source !== 'camera') return;
     const world = this.view.world(point);
     if (this.source === source) {
       if (!this.stroke) return;
@@ -163,6 +165,7 @@ export class Paper extends EventTarget {
     if (this.source !== source) return;
     this.source = null;
     if (this.stroke) { const done = this.stroke; this.stroke = null; this.settle(done); }
+    this.dispatchEvent(new Event('settled'));
   }
   /** Adds the newest mark to the cached scene instead of repainting the page. */
   settle(mark) {
@@ -307,6 +310,15 @@ export class Paper extends EventTarget {
     ctx.fillRect(0, 0, 2000, 1250);
     this.render(ctx, { x0: a.x, y0: a.y, x1: z.x, y1: z.y }, 2 * view.scale);
     ctx.restore();
+    return canvas.convertToBlob({ type: 'image/png' });
+  }
+
+  /** The finished ink in the current view, as a PNG at most `width` pixels wide. */
+  snapshot(width) {
+    this.draw();
+    const k = Math.min(1, width / this.scene.width);
+    const canvas = new OffscreenCanvas(Math.round(this.scene.width * k), Math.round(this.scene.height * k));
+    canvas.getContext('2d').drawImage(this.scene, 0, 0, canvas.width, canvas.height);
     return canvas.convertToBlob({ type: 'image/png' });
   }
 

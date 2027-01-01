@@ -1,5 +1,6 @@
 import { Paper } from './paper.js';
 import { Desk } from './desk.js';
+import { PhoneLink } from './phone-link.js';
 import { icon } from './icons.js';
 import { DeskMap, STANDARD_CORNERS, onPage } from '../core/geometry.js';
 import { ROWS, COLORS, PRESETS, STRIP_FRACTION } from '../core/strip.js';
@@ -206,6 +207,31 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; canvas.classList.remove('panning'); } });
 addEventListener('blur', () => { spaceDown = false; canvas.classList.remove('panning'); paper.lift('mouse'); });
 addEventListener('beforeunload', e => { if (paper.dirty) e.preventDefault(); });
+
+// MARK: phone
+const phone = new PhoneLink(paper, select);
+$('phone').hidden = !phone.bridge;
+$('phone').onclick = () => {
+  const panel = $('phone-panel');
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden && !phone.link) phone.start();
+  showPhone();
+};
+$('phone-close').onclick = () => { $('phone-panel').hidden = true; showPhone(); };
+$('phone-stop').onclick = () => { $('phone-panel').hidden = true; phone.stop(); };
+let wasConnected = false;
+function showPhone() {
+  const { link, connected, error } = phone;
+  if (connected && !wasConnected) $('phone-panel').hidden = true; // uncover the canvas
+  wasConnected = connected;
+  $('phone').setAttribute('aria-pressed', !$('phone-panel').hidden);
+  $('phone').classList.toggle('linked', connected);
+  $('phone-status').textContent = error ?? (connected ? 'Connected. Draw on your phone.' : link ? 'Scan this code with your phone’s camera.' : 'Starting…');
+  $('phone-qr').hidden = !link || connected;
+  if (link) $('phone-qr').src = link.qr;
+  $('phone-url').textContent = link && !connected ? link.url : '';
+}
+phone.addEventListener('change', showPhone);
 
 // MARK: camera sidebar
 $('camera').onclick = async () => {

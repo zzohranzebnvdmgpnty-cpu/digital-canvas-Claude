@@ -148,7 +148,7 @@ export class Desk extends EventTarget {
     const { paper, settings } = this.host;
     if (!this.running || !settings.gestures) return;
     // A hand holding the pen must never take over a stroke.
-    if (this.down || time - (this.lastInk ?? -Infinity) < 0.25 || paper.drawing === 'mouse' || this.host.pickerOpen()) { this.endGesture(); return; }
+    if (this.down || time - (this.lastInk ?? -Infinity) < 0.25 || (paper.drawing && paper.drawing !== 'camera') || this.host.pickerOpen()) { this.endGesture(); return; }
     const visible = poses.filter(p => this.map.project(p.index));
     if (visible.length) {
       this.lastPointer = time;
@@ -220,7 +220,7 @@ export class Desk extends EventTarget {
     const first = initial.length ? this.map.project(initial[0]) : null;
 
     if (!down || touchdown) {
-      this.hoverItem = paper.drawing === 'mouse' ? null : stripItem(first ?? mapped);
+      this.hoverItem = (paper.drawing && paper.drawing !== 'camera') ? null : stripItem(first ?? mapped);
       if (touchdown && this.hoverItem) this.host.select(this.hoverItem);
     }
     const quiet = () => { paper.lift('camera'); paper.hover(null); this.motion = new Motion(); };

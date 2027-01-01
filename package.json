@@ -1,7 +1,7 @@
 {
   "name": "digital-canvas",
   "productName": "Digital Canvas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Draw on real paper with a real pen and watch it appear on an infinite canvas. For Windows.",
   "license": "MIT",
   "author": "Digital Canvas contributors",
@@ -22,19 +22,37 @@
   "build": {
     "appId": "io.github.digitalcanvas",
     "productName": "Digital Canvas",
-    "directories": { "output": "dist" },
-    "files": ["app/**/*", "electron/**/*", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**/*",
+      "electron/**/*",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
+    ],
     "asar": true,
-    "electronLanguages": ["en-US"],
+    "electronLanguages": [
+      "en-US"
+    ],
     "win": {
       "icon": "electron/icon.png",
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "artifactName": "DigitalCanvas-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
-    "portable": { "artifactName": "DigitalCanvas-Portable-${version}.${ext}" }
+    "portable": {
+      "artifactName": "DigitalCanvas-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.4"
   }
 }

@@ -19,6 +19,7 @@
   </div>
   <div class="group end">
     <button id="camera" class="primary">Start drawing</button>
+    <button id="phone" class="icon" title="Draw with your phone" data-icon="phone" aria-pressed="false" hidden></button>
     <button id="open" class="icon" title="Open a PNG (Ctrl O)" data-icon="open"></button>
     <button id="export" class="icon" title="Export as PNG (Ctrl S)" data-icon="export"></button>
     <button id="settings" class="icon" title="Camera settings" data-icon="sliders" aria-pressed="true"></button>
@@ -46,6 +47,14 @@
       <div id="presets"></div>
     </div>
     <i id="picker-cursor" hidden></i>
+    <div id="phone-panel" role="dialog" aria-label="Draw with your phone" hidden>
+      <div class="picker-head"><strong>Draw with your phone</strong><button id="phone-close" class="icon" title="Close" data-icon="close"></button></div>
+      <p id="phone-status" role="status"></p>
+      <img id="phone-qr" alt="QR code that opens the drawing page on your phone" hidden>
+      <code id="phone-url"></code>
+      <p class="hint">Use the same Wi-Fi as this laptop. If Windows asks about the firewall, allow <b>private networks</b>. Only someone with this code can connect.</p>
+      <button id="phone-stop" class="plain">Turn off phone drawing</button>
+    </div>
   </section>
   <aside id="sidebar" aria-label="Camera settings">
     <div class="title"><h2>Your desk</h2><span id="live">Off</span></div>

@@ -43,6 +43,11 @@ main { flex: 1; display: flex; min-height: 0; }
 #status:empty { display: none; }
 input[type=range] { accent-color: var(--iris); }
 
+#phone-panel { position: absolute; right: 14px; top: 14px; width: 290px; max-height: calc(100% - 28px); overflow-y: auto; background: #fff; border-radius: 15px; padding: 16px; box-shadow: 0 4px 28px #0003; display: grid; gap: 10px; }
+#phone-panel p { margin: 0; }
+#phone-qr { width: 100%; image-rendering: pixelated; }
+#phone-url { font-size: 11px; overflow-wrap: anywhere; user-select: text; color: var(--muted); }
+#phone.linked { color: #16803A; }
 #picker { position: absolute; left: 14px; top: 14px; width: 320px; max-height: calc(100% - 28px); background: #fff; border-radius: 15px; padding: 16px; box-shadow: 0 4px 28px #0003; display: flex; flex-direction: column; gap: 12px; }
 .picker-head { display: flex; align-items: center; gap: 6px; }
 .picker-head strong { flex: 1; font-size: 16px; }

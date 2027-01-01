@@ -1,6 +1,7 @@
-const { app, BrowserWindow, Menu, dialog, protocol, session } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session } = require('electron');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
+const { PhoneServer } = require('./phone-server.cjs');
 
 // Serve the app from its own origin: secure enough for the camera, closed to everything else.
 const ORIGIN = 'app://canvas';
@@ -23,7 +24,7 @@ function createWindow() {
   const window = new BrowserWindow({
     width: 1320, height: 860, minWidth: 860, minHeight: 620, backgroundColor: '#F1F1F4', title: 'Digital Canvas',
     icon: path.join(__dirname, 'icon.png'),
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false },
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', event => event.preventDefault());
@@ -55,7 +56,11 @@ else {
       done(permission === 'media' && !details.mediaTypes?.includes('audio') && contents.getURL().startsWith(ORIGIN + '/')));
     session.defaultSession.setPermissionCheckHandler((contents, permission, origin, details) =>
       permission === 'media' && details.mediaType !== 'audio' && origin.startsWith(ORIGIN));
-    createWindow();
+    const window = createWindow();
+    const phone = new PhoneServer((type, data) => { if (!window.isDestroyed()) window.webContents.send('phone:event', type, data); });
+    ipcMain.handle('phone:start', () => phone.start());
+    ipcMain.handle('phone:stop', () => phone.stop());
+    ipcMain.on('phone:send', (_event, data) => phone.send(data));
   });
   app.on('window-all-closed', () => app.quit());
 }

@@ -8,3 +8,5 @@ JavaScript ports or adaptations of its Swift code. Its license text is in [LICEN
 https://github.com/google-ai-edge/mediapipe · https://www.apache.org/licenses/LICENSE-2.0
 
 **Electron**, MIT License. https://github.com/electron/electron. Its bundled Chromium licenses ship with the app.
+
+**ws** (https://github.com/websockets/ws) and **qrcode** (https://github.com/soldair/node-qrcode), MIT License.
