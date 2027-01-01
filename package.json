@@ -1,0 +1,40 @@
+{
+  "name": "digital-canvas",
+  "productName": "Digital Canvas",
+  "version": "1.0.0",
+  "description": "Draw on real paper with a real pen and watch it appear on an infinite canvas. For Windows.",
+  "license": "MIT",
+  "author": "Digital Canvas contributors",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "postinstall": "node scripts/vendor.mjs",
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.digitalcanvas",
+    "productName": "Digital Canvas",
+    "directories": { "output": "dist" },
+    "files": ["app/**/*", "electron/**/*", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+    "asar": true,
+    "electronLanguages": ["en-US"],
+    "win": {
+      "icon": "electron/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "artifactName": "DigitalCanvas-Setup-${version}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": { "artifactName": "DigitalCanvas-Portable-${version}.${ext}" }
+  }
+}

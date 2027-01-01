@@ -1,0 +1,88 @@
+# Digital Canvas
+
+Draw on real paper with an ordinary pen and watch your strokes appear on an infinite canvas on your Windows PC. A webcam looks down at your desk, follows the pen tip, and uses the tip's shadow to tell when it touches the paper.
+
+This is a Windows version of [VirtualCanvas](https://github.com/C0derTang/virtualcanvas), a Mac app by Christopher Tang.
+
+## What you need
+
+- Windows 10 or 11 (64-bit)
+- A camera that can point **straight down** at your desk. A webcam on an arm or stand works, and so does a phone used as a webcam (on Windows 11: Settings > Bluetooth & devices > Mobile devices). A laptop's built-in camera faces you, so it won't work by itself.
+- Plain light paper, and a lamp you can place to the side
+
+Without a camera you can still draw with a mouse, touch screen or pen tablet.
+
+## Install
+
+1. Open this repository's **Actions** tab on GitHub and choose the latest green **Windows app** run.
+2. Download **DigitalCanvas-Windows** under *Artifacts* and unzip it.
+3. Run **DigitalCanvas-Setup** to install, or **DigitalCanvas-Portable** to use it without installing.
+
+The app isn't code-signed, so Windows SmartScreen may warn you. Choose **More info > Run anyway** if you trust this build.
+
+### Or run it from source
+
+Install [Node.js 22](https://nodejs.org), then:
+
+```sh
+npm install
+npm start
+```
+
+`npm run dist` builds the installer into `dist/`.
+
+## Draw your first stroke
+
+1. Aim the lamp from the side so the pen tip casts a clear shadow.
+2. Click **Start drawing**. If the pen doesn't point to the top of the preview, click **Rotate 90°**.
+3. Drag the corners of the outline to fit your paper.
+4. Write inside the outline. Lift the tip clear of its shadow between strokes.
+
+**Watch the shadow meter** under the preview. It should pass the mark when the pen touches and drop to almost nothing when you lift.
+
+| Problem | Try |
+| --- | --- |
+| Strokes break or go missing | Move the lamp lower and to the side, use a darker pen, or raise **Contact sensitivity** |
+| Ink appears while the pen is in the air | Lift higher, or lower **Contact sensitivity** |
+| "No pen found" | Keep the tip and some of the barrel visible. Black, red, blue and green pens and yellow pencils work best |
+| Slow or jerky | Add light. Webcams drop their frame rate in dim rooms |
+
+## Controls
+
+| Action | How |
+| --- | --- |
+| Choose a tool or color | Tap the purple strip on your desk with the pen, or click the toolbar |
+| Pan | Slide your index finger on the desk with the thumb tucked in; or scroll, or drag with the right mouse button |
+| Zoom | Keep the index finger down and spread or pinch your thumb; or Ctrl + scroll |
+| Pen, Brush, Fill, Eraser | P, B, F, E |
+| Undo / redo | Ctrl Z / Ctrl Y |
+| Fit all ink / back to 100% | Ctrl 1 / Ctrl 0 |
+| Export / open a PNG | Ctrl S / Ctrl O |
+
+**Export before closing.** Drawings aren't saved automatically.
+
+## Privacy
+
+Everything runs on your computer. Video is never recorded or uploaded, and the microphone is never used.
+
+## Differences from the Mac app
+
+- Works with any webcam, with rotate, mirror and adjustable corners, because Windows has no Desk View
+- Contact sensitivity and a shadow meter replace the two-photo manual calibration
+- Hand gestures use MediaPipe and need a free hand; panning with the pencil still in your grip is not supported
+- No clip recorder
+
+## Development
+
+`npm test` runs the tracking, smoothing, gesture and fill tests. `node scripts/smoke.mjs <exe>` starts a built app with a fake camera.
+
+| Folder | Contents |
+| --- | --- |
+| `app/core` | Tracking, smoothing, gestures and geometry, with no browser code |
+| `app/workers` | Camera frames in, pen and hand positions out |
+| `app/ui` | Canvas, toolbar and settings |
+| `electron` | The Windows shell |
+
+## License
+
+[MIT](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
