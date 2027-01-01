@@ -16,6 +16,17 @@ export class WebBridge {
     if (run !== this.run) { peer.destroy(); return null; }
     this.peer = peer;
     peer.on('connection', link => link.on('open', () => this.accept(link)));
+    // Only the phone that is already connected may send its camera.
+    peer.on('call', call => {
+      if (call.peer !== this.link?.peer) { call.close(); return; }
+      call.on('stream', stream => {
+        if (this.call === call) return; // PeerJS announces each track
+        this.call = call;
+        for (const receiver of call.peerConnection.getReceivers()) if ('jitterBufferTarget' in receiver) receiver.jitterBufferTarget = 0;
+        this.handler('film', stream);
+      });
+      call.answer();
+    });
     // Stay reachable for reconnects, for example after the laptop sleeps.
     peer.on('disconnected', () => setTimeout(() => { if (this.peer === peer && !peer.destroyed) peer.reconnect(); }, 2000));
     await new Promise((resolve, reject) => {
@@ -48,10 +59,13 @@ export class WebBridge {
     this.handler('connected', true);
   }
 
+  endFilm() { this.call?.close(); this.call = null; }
+
   /** True while the last picture is still on its way, so pictures never pile up on a slow network. */
   get busy() { return (this.link?.dataChannel?.bufferedAmount ?? 0) + (this.link?.bufferSize ?? 0) > 0; }
   send(data) { if (this.link?.open) this.link.send(data); }
   stop() {
+    this.endFilm();
     this.run = this.link = null;
     const { peer } = this;
     this.peer = null;

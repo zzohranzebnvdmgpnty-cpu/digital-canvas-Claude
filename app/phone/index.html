@@ -21,6 +21,16 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #colors .on i { outline: 2px solid #5347DE; outline-offset: 2px; }
 #note { position: absolute; padding: 12px 18px; border-radius: 12px; background: #24252B; color: #fff; max-width: 84%; text-align: center; }
 #note:empty { display: none; }
+#choose, #film { position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 22px; text-align: center; }
+[hidden] { display: none !important; }
+#choose button, #film button { width: min(340px, 100%); height: auto; min-height: 64px; padding: 12px; border-radius: 14px; background: #F1F1F4; font: 600 17px system-ui, sans-serif; }
+#choose button small { font-weight: 400; font-size: 13px; }
+#choose .main { background: #5347DE; color: #fff; }
+#choose h1 { font-size: 21px; margin: 0; }
+#film { background: #16161A; color: #fff; }
+#film video { min-height: 0; flex: 1; width: 100%; object-fit: contain; }
+#film p { margin: 0; }
+#film button { color: #24252B; min-height: 48px; flex: none; }
 @media (orientation: landscape) { body { flex-direction: row; } #tools, #colors { flex-direction: column; } #tools { order: -1; } #colors { width: 44px; } #colors button { min-height: 0; } }
 </style>
 </head>
@@ -28,6 +38,17 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 <div id="tools"></div>
 <div id="area"><canvas id="canvas" aria-label="Drawing canvas"></canvas><div id="note" role="status">Connecting…</div></div>
 <div id="colors"></div>
+<div id="choose" hidden>
+  <h1>What should your phone do?</h1>
+  <button id="start-film" class="main">Film my paper<br><small>Draw with a real pen under the phone</small></button>
+  <button id="start-draw">Draw on this screen<br><small>Draw with your finger</small></button>
+  <p id="film-error" role="alert"></p>
+</div>
+<div id="film" hidden>
+  <video id="video" muted playsinline></video>
+  <p><b>Filming.</b> Hold the phone still above the paper, pointing straight down. Look at the laptop while you draw.</p>
+  <button id="stop-film">Stop filming</button>
+</div>
 <script type="module" src="phone.js"></script>
 </body>
 </html>

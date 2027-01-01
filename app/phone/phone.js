@@ -24,12 +24,58 @@ const button = (item, title, html, box) => {
 const tools = TOOLS.map(([item, title]) => [item, button(item, title, icon(item), $('tools'))]);
 const colors = Array.from({ length: 10 }, (_, i) => button(`color:${i}`, `Color ${i + 1}`, '<i></i>', $('colors')));
 
+// MARK: website only. The phone can also be the camera over the paper.
+let stream = null, hangUp = null, wake = null;
+function choose(show) { $('choose').hidden = !show; }
+function endFilm(tell = true) {
+  if (!stream) return;
+  hangUp?.();
+  stream.getTracks().forEach(t => t.stop());
+  wake?.release().catch(() => {});
+  stream = hangUp = wake = $('video').srcObject = null;
+  $('film').hidden = true;
+  if (tell) send({ type: 'film-stop' });
+  choose(true);
+}
+const stayAwake = async () => { wake = await navigator.wakeLock?.request('screen').catch(() => null) ?? null; };
+$('start-draw').onclick = () => choose(false);
+$('stop-film').onclick = () => endFilm();
+$('start-film').onclick = async () => {
+  $('film-error').textContent = '';
+  $('start-film').disabled = true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
+    if (socket.readyState !== 1) { endFilm(false); return; }
+    stream.getVideoTracks()[0].onended = () => endFilm();
+    $('video').srcObject = stream;
+    $('video').play().catch(() => {});
+    $('film').hidden = false;
+    choose(false);
+    hangUp = socket.film(stream);
+    stayAwake();
+  } catch (error) {
+    endFilm(false);
+    $('film-error').textContent = error.name === 'NotAllowedError'
+      ? 'The phone is blocking the camera. Allow camera access for this site in your browser settings, then reload this page.'
+      : 'The camera could not start. Close other apps that use it and try again.';
+  } finally { $('start-film').disabled = false; }
+};
+if (PeerSocket) {
+  const back = button('', 'Film or draw', icon('camera'), $('tools'));
+  back.onclick = () => choose(true);
+}
+
 function connect() {
   const ws = socket = PeerSocket ? new PeerSocket(location.hash.slice(1)) : new WebSocket(new URL('ws', location.href).href.replace(/^http/, 'ws'));
   ws.binaryType = 'arraybuffer';
-  ws.onopen = () => { retry = 0; lifts = 0; echoes = []; current = null; queue = []; $('note').textContent = ''; };
+  ws.onopen = () => { retry = 0; lifts = 0; echoes = []; current = null; queue = []; $('note').textContent = ''; if (PeerSocket) choose(true); };
   ws.onmessage = async ({ data }) => {
-    if (typeof data === 'string') { state = JSON.parse(data); layout(); return; }
+    if (typeof data === 'string') {
+      const message = JSON.parse(data);
+      if (message.film === false) endFilm(false);
+      else { state = message; layout(); }
+      return;
+    }
     const shown = state.lifts, next = await createImageBitmap(new Blob([data], { type: 'image/png' }));
     if (ws !== socket) return;
     image?.close();
@@ -40,6 +86,7 @@ function connect() {
   ws.onclose = ({ code }) => {
     if (ws !== socket) return;
     current = null; touches.clear(); pinch = null;
+    endFilm(false); choose(false);
     if (code === 4000) { $('note').textContent = 'Another phone took over. Reload to draw here again.'; return; }
     $('note').textContent = retry++ < 4 ? 'Connecting…' : 'Can’t reach the laptop. Keep Digital Canvas open there and use the same Wi-Fi, then scan the code again.';
     setTimeout(connect, Math.min(4000, 500 * retry));
@@ -139,5 +186,5 @@ const release = e => {
 area.addEventListener('pointerup', release);
 area.addEventListener('pointercancel', release);
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-document.addEventListener('visibilitychange', () => { if (document.hidden) finish('lift'); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) finish('lift'); else if (stream) stayAwake(); });
 connect();

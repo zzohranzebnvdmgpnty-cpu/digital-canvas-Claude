@@ -13,7 +13,7 @@ export class PhoneLink extends EventTarget {
     this.paper = paper;
     this.select = select;
     this.bridge = window.phoneBridge ?? new WebBridge();
-    this.bridge.listen((type, data) => type === 'connected' ? this.connection(data) : this.receive(data));
+    this.bridge.listen((type, data) => ({ connected: () => this.connection(data), film: () => this.startFilm(data), message: () => this.receive(data) })[type]());
     for (const event of ['change', 'settled', 'resize']) paper.addEventListener(event, () => this.update());
   }
   notify() { this.dispatchEvent(new Event('change')); }
@@ -32,10 +32,28 @@ export class PhoneLink extends EventTarget {
   }
   connection(on) {
     this.connected = on;
+    if (this.filming) this.desk.stop();
     this.lifts = 0;
     this.paper.lift('phone');
     this.notify();
     this.update();
+  }
+
+  // MARK: the phone as the desk camera
+  /** `desk` is set by the app. */
+  async startFilm(stream) {
+    this.filming = false;
+    await this.desk.start(stream);
+    this.filming = this.desk.running;
+    this.notify();
+  }
+  /** Called when the desk camera stops for any reason. */
+  endFilm() {
+    if (!this.filming) return;
+    this.filming = false;
+    this.bridge.endFilm();
+    this.bridge.send(JSON.stringify({ film: false }));
+    this.notify();
   }
 
   // Messages come from the network, so check every value.
@@ -48,7 +66,8 @@ export class PhoneLink extends EventTarget {
       this.lifts++;
       paper[m.type]('phone');
       this.update();
-    } else if (m.type === 'select' && ITEMS.has(m.item)) this.select(m.item);
+    } else if (m.type === 'film-stop') { if (this.filming) this.desk.stop(); }
+    else if (m.type === 'select' && ITEMS.has(m.item)) this.select(m.item);
     else if (m.type === 'move' && number(m.dx, -2, 2) && number(m.dy, -2, 2) && number(m.zoom, 0.05, 20) && number(m.x, -1, 2) && number(m.y, -1, 2) && !paper.drawing) {
       paper.navigate(paper.view.panned({ x: m.dx * paper.size.x, y: m.dy * paper.size.y }).zoomed(m.zoom, paper.fromUnit(m)));
     }
@@ -61,7 +80,7 @@ export class PhoneLink extends EventTarget {
   async push() {
     if (this.busy) { this.again = true; return; }
     const { paper } = this;
-    if (!this.connected || paper.drawing === 'phone') return; // the phone shows its own stroke until it lifts
+    if (!this.connected || paper.drawing === 'phone' || this.filming) return; // the phone shows its own stroke until it lifts
     if (this.bridge.busy) { this.update(); return; }
     this.busy = true;
     try {

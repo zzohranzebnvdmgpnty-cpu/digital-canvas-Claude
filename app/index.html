@@ -68,11 +68,13 @@
     </div>
     <ol id="guide">
       <li>Put plain, light paper on your desk. Aim a lamp from the <b>side</b> so the pen tip casts a clear shadow.</li>
-      <li>Point a webcam (or your phone as a webcam) <b>straight down</b> at the paper.</li>
-      <li>Click <b>Start drawing</b>. The pen should point to the <b>top</b> of the preview. Rotate the picture if it doesn’t.</li>
+      <li>Hold a webcam or your phone <b>above the paper, pointing straight down</b>. Use a stand or a stack of books.</li>
+      <li><span id="start-hint">Click <b>Start drawing</b>.</span> The pen should point to the <b>top</b> of the preview. Rotate the picture if it doesn’t.</li>
       <li>Write inside the outline. Lift the tip <b>clear of its shadow</b> between strokes.</li>
     </ol>
     <p id="error" role="alert" hidden></p>
+    <button id="use-phone" class="primary wide">Use my phone as the camera</button>
+    <p id="phone-on" class="hint" hidden>Your phone is the camera. Keep its page open and the phone still.</p>
     <label class="field">Camera<select id="device"></select></label>
     <div class="row">
       <button id="rotate" class="plain">Rotate 90°</button>
@@ -84,7 +86,7 @@
     <label class="check"><input type="checkbox" id="gestures"> Hand gestures</label>
     <p class="hint" id="gesture-hint">Slide your index finger on the desk to pan. Keep it down and spread or pinch your thumb to zoom.</p>
     <dl id="metrics" hidden><div><dt>Camera</dt><dd id="fps">–</dd></div><div><dt>Frame size</dt><dd id="frame-size">–</dd></div><div><dt>Detection</dt><dd id="detection">–</dd></div></dl>
-    <p class="hint">Camera video stays on this computer. It is never recorded or uploaded, and the microphone is never used.</p>
+    <p class="hint">Video is processed on this computer. It is never recorded or uploaded, and the microphone is never used.</p>
   </aside>
 </main>
 <input id="file" type="file" accept="image/png" hidden>

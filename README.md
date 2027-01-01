@@ -61,6 +61,15 @@ If the phone can't connect, check that it isn't using mobile data or a guest net
 
 `npm run site` builds a browser version into `dist-site/` for any static host. Phone drawing works there too: click the phone button and scan the code. Because a website can't listen on your Wi-Fi, the free public [PeerJS](https://peerjs.com) service introduces the two devices, and both need internet access.
 
+The phone can also be the camera over your paper, so the laptop doesn't need one:
+
+1. On the laptop, click **Use my phone as the camera** and scan the code.
+2. On the phone, tap **Film my paper** and allow the camera.
+3. Fix the phone above the paper, pointing straight down, with a lamp to the side.
+4. Draw with a real pen. The ink appears on the laptop. If it comes out upside down, click **Turn around**.
+
+The video travels over the same encrypted WebRTC connection and is never recorded.
+
 ## Controls
 
 | Action | How |

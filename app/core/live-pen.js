@@ -3,8 +3,8 @@
 import { findTip, isPencil, KIND } from './tip.js';
 import { dist } from './geometry.js';
 
-/** Longest gap between frames that still counts as one stroke (Windows webcams can drop to ~10 fps in dim light). */
-export const MAX_GAP = 0.12;
+/** Longest gap between frames that still counts as one stroke (webcams slow down in dim light and a phone's video can skip frames). */
+export const MAX_GAP = 0.2;
 
 export class LivePen {
   /** 1 = default. Higher accepts fainter shadows as contact; lower is stricter. */

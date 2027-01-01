@@ -36,6 +36,23 @@ export class PeerSocket {
     }, () => this.close());
     addEventListener('pagehide', () => this.close(), { once: true });
   }
+  /** Streams the phone's camera to the laptop. Returns a function that ends it. */
+  film(stream) {
+    const call = this.peer.call(this.link.peer, stream), pc = call.peerConnection;
+    // Keep the picture sharp: a blurry pen tip is worse than a few skipped frames.
+    const sharpen = () => {
+      if (pc.connectionState !== 'connected') return;
+      for (const sender of pc.getSenders()) {
+        const settings = sender.getParameters();
+        settings.degradationPreference = 'maintain-resolution';
+        for (const encoding of settings.encodings ?? []) encoding.maxBitrate = 8e6;
+        sender.setParameters(settings).catch(() => {});
+      }
+    };
+    pc.addEventListener('connectionstatechange', sharpen);
+    sharpen();
+    return () => call.close();
+  }
   send(data) { this.link?.send(data); }
   close(code = 1006) {
     if (this.readyState === 3) return;

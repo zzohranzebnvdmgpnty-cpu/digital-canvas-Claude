@@ -20,17 +20,24 @@ export class Desk extends EventTarget {
   }
 
   applyArea() { this.map = DeskMap.create(this.host.settings.corners) ?? DeskMap.create(STANDARD_CORNERS); }
-  get orientation() { const { rotation, mirror } = this.host.settings; return { rotation, mirror }; }
+  get orientation() {
+    const { rotation, phoneTurn, mirror } = this.host.settings;
+    if (!this.phone) return { rotation, mirror };
+    // A phone over a desk can't tell which way is up. Always use a wide picture; the user can turn it around.
+    return { rotation: (this.video.videoHeight > this.video.videoWidth ? 90 : 0) + phoneTurn, mirror };
+  }
   configure() { this.pen?.postMessage({ type: 'config', view: this.orientation, sensitivity: this.host.settings.sensitivity }); }
   notify() { this.dispatchEvent(new Event('change')); }
 
-  async start() {
+  /** `remote`: a phone's camera stream. Without it, uses a camera on this computer. */
+  async start(remote = null) {
     this.stop();
     const run = ++this.run, { device } = this.host.settings;
     try {
       const size = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } };
-      let stream;
-      try {
+      let stream = remote;
+      this.phone = !!remote;
+      if (!stream) try {
         stream = await navigator.mediaDevices.getUserMedia({ video: device ? { ...size, deviceId: { exact: device } } : size });
       } catch (error) {
         if (!device || !['OverconstrainedError', 'NotFoundError'].includes(error.name)) throw error;
@@ -39,14 +46,14 @@ export class Desk extends EventTarget {
       if (run !== this.run) { stream.getTracks().forEach(t => t.stop()); return; }
       this.stream = stream;
       this.track = stream.getVideoTracks()[0];
-      this.track.onended = () => this.fail('The camera was disconnected. Plug it back in and click Start drawing.');
+      this.track.onended = () => this.fail(remote ? 'The phone stopped filming. Tap Film my paper on the phone to continue.' : 'The camera was disconnected. Plug it back in and click Start drawing.');
       this.video.srcObject = stream;
       await this.video.play();
       if (run !== this.run) return;
     } catch (error) {
       if (run === this.run) this.fail({
         NotAllowedError: !window.phoneBridge ? 'The browser is blocking the camera. Click the camera icon in the address bar, allow access, then try again.' : 'Windows is blocking the camera. Open Settings > Privacy & security > Camera, turn on camera access for desktop apps, then try again.',
-        NotFoundError: 'No camera found. Connect a webcam, or use your phone as a webcam, then try again.',
+        NotFoundError: window.phoneBridge ? 'No camera found. Connect a webcam, or use your phone as a webcam, then try again.' : 'No camera on this computer. Click Use my phone as the camera instead.',
         NotReadableError: 'Another app is using the camera. Close it (Teams, Zoom, Camera…) and try again.',
       }[error.name] ?? `The camera could not start: ${error.message}`);
       return;
@@ -59,6 +66,7 @@ export class Desk extends EventTarget {
     this.startHands();
     this.running = true;
     this.error = null;
+    this.lastInk = -Infinity; this.wide = this.stamp = null;
     this.frames = 0; this.work = 0; this.since = this.lastFrame = performance.now();
     this.lastPreview = this.lastHandFrame = -Infinity;
     this.resetContact();
@@ -72,6 +80,7 @@ export class Desk extends EventTarget {
     this.pen?.terminate();
     this.hands?.terminate();
     this.stream = this.pen = this.hands = null;
+    this.phone = false;
     this.video.srcObject = null;
     this.running = this.handsReady = false;
     this.fps = 0; this.frameSize = null;
@@ -86,7 +95,7 @@ export class Desk extends EventTarget {
     if (!this.running) return;
     const gap = performance.now() - this.lastFrame;
     if (gap > 250) { this.endGesture(); if (this.tip) { this.resetContact(); this.notify(); } }
-    if (gap > 6000) this.fail('The camera stopped sending pictures. Check the cable and start again.');
+    if (gap > 6000) this.fail(this.phone ? 'No picture from the phone. Keep its page open and the screen on, then tap Film my paper again.' : 'The camera stopped sending pictures. Check the cable and start again.');
   }
 
   startHands() {
@@ -104,12 +113,23 @@ export class Desk extends EventTarget {
     };
   }
 
+  /** Seconds. The 32-bit video clock starts anywhere and wraps, so add up its steps. */
+  frameTime(now, stamp) {
+    if (stamp === undefined) return now / 1000;
+    this.clock = this.stamp === null ? now / 1000 : this.clock + ((stamp - this.stamp) | 0) / 90000;
+    this.stamp = stamp;
+    return this.clock;
+  }
+
   // Send the newest frame to each idle worker. Late frames are dropped, never queued.
   pump(run) {
-    this.video.requestVideoFrameCallback(async now => {
+    this.video.requestVideoFrameCallback(async (now, frame) => {
       if (run !== this.run) return;
       this.pump(run);
-      const time = now / 1000;
+      // Over Wi-Fi, frames arrive unevenly. Their own clock (90 kHz) gives the true spacing.
+      const time = this.frameTime(now, frame.rtpTimestamp);
+      const wide = this.video.videoWidth > this.video.videoHeight;
+      if (wide !== this.wide) { this.wide = wide; this.configure(); }
       if (!this.penBusy) {
         this.penBusy = true;
         const bitmap = await createImageBitmap(this.video).catch(() => null);
@@ -206,7 +226,7 @@ export class Desk extends EventTarget {
     }
     if (this.gesture) return;
     const mapped = reading && this.map.project(reading.position);
-    if (!mapped || !document.hasFocus()) { if (this.tip) this.resetContact(); return; }
+    if (!mapped || document.hidden) { if (this.tip) this.resetContact(); return; }
 
     const wasDown = this.down && reading.continuous, down = reading.down, touchdown = down && !this.down;
     if (!down || !wasDown) paper.lift('camera');

@@ -11,7 +11,7 @@ const clamp = v => Math.min(1, Math.max(0, v));
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); el.setAttribute('aria-label', el.title); });
 
 // MARK: settings, remembered between launches
-const DEFAULTS = { device: '', rotation: 0, mirror: false, corners: STANDARD_CORNERS, smoothing: 0.7, lead: 16, sensitivity: 1, gestures: true, pan: 1, zoom: 1 };
+const DEFAULTS = { device: '', rotation: 0, phoneTurn: 0, mirror: false, corners: STANDARD_CORNERS, smoothing: 0.7, lead: 16, sensitivity: 1, gestures: true, pan: 1, zoom: 1 };
 function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('settings')) ?? {}; } catch { /* start fresh */ }
@@ -210,13 +210,17 @@ addEventListener('beforeunload', e => { if (paper.dirty) e.preventDefault(); });
 
 // MARK: phone
 const phone = new PhoneLink(paper, select);
+phone.desk = desk;
+desk.addEventListener('change', () => { if (phone.filming && !desk.phone) phone.endFilm(); });
 if (phone.bridge.online) $('phone-hint').textContent = 'Keep this page open. For the best connection, use the same Wi-Fi as this computer. A free public service (PeerJS) connects the two devices; your drawing is encrypted. Don’t share this code.';
-$('phone').onclick = () => {
+function togglePhone(show) {
   const panel = $('phone-panel');
-  panel.hidden = !panel.hidden;
+  panel.hidden = !show;
   if (!panel.hidden && !phone.link && (phone.error || !phone.starting)) { phone.starting = true; phone.start().finally(() => { phone.starting = false; }); }
   showPhone();
-};
+}
+$('phone').onclick = () => togglePhone($('phone-panel').hidden);
+$('use-phone').onclick = () => togglePhone(true);
 $('phone-close').onclick = () => { $('phone-panel').hidden = true; showPhone(); };
 $('phone-stop').onclick = () => { $('phone-panel').hidden = true; phone.stop(); };
 let wasConnected = false;
@@ -226,7 +230,7 @@ function showPhone() {
   wasConnected = connected;
   $('phone').setAttribute('aria-pressed', !$('phone-panel').hidden);
   $('phone').classList.toggle('linked', connected);
-  $('phone-status').textContent = error ?? (connected ? 'Connected. Draw on your phone.' : link ? 'Scan this code with your phone’s camera.' : 'Starting…');
+  $('phone-status').textContent = error ?? (phone.filming ? 'Your phone is filming your paper.' : connected ? 'Connected. Now choose on your phone: film your paper, or draw on its screen.' : link ? 'Scan this code with your phone’s camera.' : 'Starting…');
   $('phone-qr').hidden = !link || connected;
   if (link) $('phone-qr').src = link.qr;
   $('phone-url').textContent = link && !connected ? link.url : '';
@@ -248,7 +252,7 @@ async function listCameras() {
 }
 navigator.mediaDevices?.addEventListener('devicechange', listCameras);
 $('device').onchange = () => { settings.device = $('device').value; save(); if (desk.running) desk.start(); };
-$('rotate').onclick = () => { settings.rotation = (settings.rotation + 90) % 360; save(); desk.configure(); };
+$('rotate').onclick = () => { if (desk.phone) settings.phoneTurn = (settings.phoneTurn + 180) % 360; else settings.rotation = (settings.rotation + 90) % 360; save(); desk.configure(); };
 $('mirror').onclick = () => { settings.mirror = !settings.mirror; save(); desk.configure(); refresh(); };
 $('reset-area').onclick = () => { settings.corners = STANDARD_CORNERS; save(); desk.applyArea(); };
 $('gestures').checked = settings.gestures;
@@ -367,6 +371,9 @@ function refresh() {
   $('live').classList.toggle('on', desk.running);
   $('preview').hidden = $('tracking').hidden = $('meter').hidden = $('metrics').hidden = !desk.running;
   $('guide').hidden = desk.running;
+  $('use-phone').hidden = desk.running || !phone.bridge.online;
+  $('phone-on').hidden = !desk.phone;
+  $('rotate').textContent = desk.phone ? 'Turn around' : 'Rotate 90°';
   $('error').hidden = !desk.error;
   $('error').textContent = desk.error ?? '';
   $('tracking').textContent = desk.down ? 'Touching' : desk.tip ? 'Pen up' : 'No pen found';
@@ -379,6 +386,7 @@ function refresh() {
   $('frame-size').textContent = desk.frameSize ? `${desk.frameSize.width}×${desk.frameSize.height}` : '–';
   $('status').textContent = statusText();
 }
+if (phone.bridge.online) $('start-hint').innerHTML = 'Click <b>Use my phone as the camera</b>, or <b>Start drawing</b> for a webcam.';
 paper.addEventListener('change', refresh);
 desk.addEventListener('change', refresh);
 refresh();
