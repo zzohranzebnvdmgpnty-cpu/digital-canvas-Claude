@@ -57,6 +57,10 @@ Draw with one finger; the strokes appear on the laptop as you draw. Use two fing
 
 If the phone can't connect, check that it isn't using mobile data or a guest network (guest and public Wi-Fi often block devices from reaching each other), and that Windows treats your Wi-Fi as a private network.
 
+### On the website
+
+`npm run site` builds a browser version into `dist-site/` for any static host. Phone drawing works there too: click the phone button and scan the code. Because a website can't listen on your Wi-Fi, the free public [PeerJS](https://peerjs.com) service introduces the two devices, and both need internet access.
+
 ## Controls
 
 | Action | How |
@@ -76,6 +80,8 @@ If the phone can't connect, check that it isn't using mobile data or a guest net
 Everything runs on your computer. Video is never recorded or uploaded, and the microphone is never used.
 
 Phone drawing is off until you click the phone button. Strokes and the canvas picture then travel directly between the two devices over your Wi-Fi, not through the internet. The connection is not encrypted, so use a network you trust. Each QR code contains a new secret, and only one phone can be connected at a time.
+
+On the website, PeerJS is contacted only after you click the phone button. It sees both devices' network addresses and the connection code. Strokes and pictures travel over encrypted WebRTC, directly between the devices when possible and otherwise through a relay that can't read them.
 
 ## Differences from the Mac app
 

@@ -19,7 +19,7 @@
   </div>
   <div class="group end">
     <button id="camera" class="primary">Start drawing</button>
-    <button id="phone" class="icon" title="Draw with your phone" data-icon="phone" aria-pressed="false" hidden></button>
+    <button id="phone" class="icon" title="Draw with your phone" data-icon="phone" aria-pressed="false"></button>
     <button id="open" class="icon" title="Open a PNG (Ctrl O)" data-icon="open"></button>
     <button id="export" class="icon" title="Export as PNG (Ctrl S)" data-icon="export"></button>
     <button id="settings" class="icon" title="Camera settings" data-icon="sliders" aria-pressed="true"></button>
@@ -52,7 +52,7 @@
       <p id="phone-status" role="status"></p>
       <img id="phone-qr" alt="QR code that opens the drawing page on your phone" hidden>
       <code id="phone-url"></code>
-      <p class="hint">Use the same Wi-Fi as this laptop. If Windows asks about the firewall, allow <b>private networks</b>. Only someone with this code can connect.</p>
+      <p class="hint" id="phone-hint">Use the same Wi-Fi as this laptop. If Windows asks about the firewall, allow <b>private networks</b>. Only someone with this code can connect.</p>
       <button id="phone-stop" class="plain">Turn off phone drawing</button>
     </div>
   </section>
@@ -84,7 +84,7 @@
     <label class="check"><input type="checkbox" id="gestures"> Hand gestures</label>
     <p class="hint" id="gesture-hint">Slide your index finger on the desk to pan. Keep it down and spread or pinch your thumb to zoom.</p>
     <dl id="metrics" hidden><div><dt>Camera</dt><dd id="fps">–</dd></div><div><dt>Frame size</dt><dd id="frame-size">–</dd></div><div><dt>Detection</dt><dd id="detection">–</dd></div></dl>
-    <p class="hint">Video stays on this computer. Nothing is recorded or uploaded, and the microphone is never used.</p>
+    <p class="hint">Camera video stays on this computer. It is never recorded or uploaded, and the microphone is never used.</p>
   </aside>
 </main>
 <input id="file" type="file" accept="image/png" hidden>

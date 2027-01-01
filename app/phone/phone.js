@@ -4,6 +4,8 @@ import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('canvas'), ctx = canvas.getContext('2d'), area = $('area');
+// The website puts the connection's secret after the #; the Windows app serves this page itself.
+const PeerSocket = location.hash.length > 1 ? (await import('./ui/peer.js')).PeerSocket : null;
 let socket = null, state = null, image = null, retry = 0;
 let echoes = [];      // strokes drawn here that the laptop's picture does not show yet
 let current = null, queue = [], lifts = 0, pinch = null;
@@ -23,7 +25,7 @@ const tools = TOOLS.map(([item, title]) => [item, button(item, title, icon(item)
 const colors = Array.from({ length: 10 }, (_, i) => button(`color:${i}`, `Color ${i + 1}`, '<i></i>', $('colors')));
 
 function connect() {
-  const ws = socket = new WebSocket(new URL('ws', location.href).href.replace(/^http/, 'ws'));
+  const ws = socket = PeerSocket ? new PeerSocket(location.hash.slice(1)) : new WebSocket(new URL('ws', location.href).href.replace(/^http/, 'ws'));
   ws.binaryType = 'arraybuffer';
   ws.onopen = () => { retry = 0; lifts = 0; echoes = []; current = null; queue = []; $('note').textContent = ''; };
   ws.onmessage = async ({ data }) => {
@@ -39,7 +41,7 @@ function connect() {
     if (ws !== socket) return;
     current = null; touches.clear(); pinch = null;
     if (code === 4000) { $('note').textContent = 'Another phone took over. Reload to draw here again.'; return; }
-    $('note').textContent = retry++ < 4 ? 'Connecting…' : 'Can’t reach the laptop. Check that both are on the same Wi-Fi, then scan the code again.';
+    $('note').textContent = retry++ < 4 ? 'Connecting…' : 'Can’t reach the laptop. Keep Digital Canvas open there and use the same Wi-Fi, then scan the code again.';
     setTimeout(connect, Math.min(4000, 500 * retry));
   };
 }

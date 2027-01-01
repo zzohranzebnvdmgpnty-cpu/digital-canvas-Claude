@@ -12,12 +12,15 @@
     "postinstall": "node scripts/vendor.mjs",
     "start": "electron .",
     "test": "node --test tests/*.test.mjs",
+    "site": "node scripts/site.mjs",
     "dist": "electron-builder --win --x64 --publish never"
   },
   "devDependencies": {
     "@mediapipe/tasks-vision": "1.5.0",
     "electron": "45.8.3",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4"
   },
   "build": {
     "appId": "io.github.digitalcanvas",

@@ -1,4 +1,5 @@
 // Laptop side of phone drawing: applies the phone's input and sends back a picture of the canvas.
+import { WebBridge } from './web-bridge.js';
 import { ROWS } from '../core/strip.js';
 
 const ITEMS = new Set(ROWS.flat().filter(item => item !== 'picker' && item !== 'clear'));
@@ -11,14 +12,15 @@ export class PhoneLink extends EventTarget {
     super();
     this.paper = paper;
     this.select = select;
-    this.bridge = window.phoneBridge;
-    this.bridge?.listen((type, data) => type === 'connected' ? this.connection(data) : this.receive(data));
+    this.bridge = window.phoneBridge ?? new WebBridge();
+    this.bridge.listen((type, data) => type === 'connected' ? this.connection(data) : this.receive(data));
     for (const event of ['change', 'settled', 'resize']) paper.addEventListener(event, () => this.update());
   }
   notify() { this.dispatchEvent(new Event('change')); }
 
   async start() {
     this.error = null;
+    this.notify();
     try { this.link = await this.bridge.start(); }
     catch (error) { this.error = error.message.replace(/^.*?Error: /, ''); }
     this.notify();
@@ -60,6 +62,7 @@ export class PhoneLink extends EventTarget {
     if (this.busy) { this.again = true; return; }
     const { paper } = this;
     if (!this.connected || paper.drawing === 'phone') return; // the phone shows its own stroke until it lifts
+    if (this.bridge.busy) { this.update(); return; }
     this.busy = true;
     try {
       const state = JSON.stringify({

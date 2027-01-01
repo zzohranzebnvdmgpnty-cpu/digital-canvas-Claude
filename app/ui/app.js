@@ -210,11 +210,11 @@ addEventListener('beforeunload', e => { if (paper.dirty) e.preventDefault(); });
 
 // MARK: phone
 const phone = new PhoneLink(paper, select);
-$('phone').hidden = !phone.bridge;
+if (phone.bridge.online) $('phone-hint').textContent = 'Keep this page open. For the best connection, use the same Wi-Fi as this computer. A free public service (PeerJS) connects the two devices; your drawing is encrypted. Don’t share this code.';
 $('phone').onclick = () => {
   const panel = $('phone-panel');
   panel.hidden = !panel.hidden;
-  if (!panel.hidden && !phone.link) phone.start();
+  if (!panel.hidden && !phone.link && (phone.error || !phone.starting)) { phone.starting = true; phone.start().finally(() => { phone.starting = false; }); }
   showPhone();
 };
 $('phone-close').onclick = () => { $('phone-panel').hidden = true; showPhone(); };

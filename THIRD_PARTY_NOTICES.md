@@ -10,3 +10,5 @@ https://github.com/google-ai-edge/mediapipe · https://www.apache.org/licenses/L
 **Electron**, MIT License. https://github.com/electron/electron. Its bundled Chromium licenses ship with the app.
 
 **ws** (https://github.com/websockets/ws) and **qrcode** (https://github.com/soldair/node-qrcode), MIT License.
+
+**PeerJS** (https://github.com/peers/peerjs) and **qrcode-generator** (https://github.com/kazuhikoarase/qrcode-generator), MIT License. Used by the website.
